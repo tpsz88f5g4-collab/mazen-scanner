@@ -1,0 +1,79 @@
+import random
+import string
+
+VOWELS = "aeiou"
+CONSONANTS = "".join(c for c in string.ascii_lowercase if c not in VOWELS)
+# استبعاد الحروف الصعبة أو النادرة لتحسين النطق
+EASY_CONSONANTS = "bcdfghjklmnprstvwyz"
+DIGITS = string.digits
+# أرقام أقل استهلاكاً نسبياً في البدايات والنهايات مقارنة بـ 0, 1, 7, 9
+MIX_DIGITS = "234568"
+
+
+def is_valid_tiktok(name: str) -> bool:
+    if name.startswith(".") or name.endswith(".") or ".." in name:
+        return False
+    return True
+
+
+def make_pronounceable_5() -> str:
+    """يولّد يوزر خماسي سهل النطق (متحرك/ساكن متناوب)."""
+    pattern = random.choice(["CVCVC", "VCVCV", "CVCCV"])
+    out = []
+    for ch in pattern:
+        if ch == "C":
+            out.append(random.choice(EASY_CONSONANTS))
+        else:
+            out.append(random.choice(VOWELS))
+    return "".join(out)
+
+
+def make_uncommon_quad() -> str:
+    """يولّد يوزر رباعي بأنماط أقل استهلاكاً من ab12 و abab."""
+    patterns = [
+        lambda: f"{random.choice(EASY_CONSONANTS)}{random.choice(MIX_DIGITS)}{random.choice(VOWELS)}{random.choice(MIX_DIGITS)}",  # مثل: k4e8
+        lambda: f"{random.choice(MIX_DIGITS)}{random.choice(EASY_CONSONANTS)}{random.choice(EASY_CONSONANTS)}{random.choice(MIX_DIGITS)}",  # مثل: 3mr6
+        lambda: f"{random.choice(EASY_CONSONANTS)}_{random.choice(MIX_DIGITS)}{random.choice(EASY_CONSONANTS)}",  # مثل: s_5k
+        lambda: f"{random.choice(EASY_CONSONANTS)}{random.choice(VOWELS)}.{random.choice(MIX_DIGITS)}",  # مثل: ma.4
+        lambda: f"{random.choice(MIX_DIGITS)}_{random.choice(EASY_CONSONANTS)}{random.choice(VOWELS)}",  # مثل: 8_ro
+    ]
+    return random.choice(patterns)()
+
+
+def generate_batch(count_5: int = 50, count_4: int = 50):
+    five_letter = set()
+    quad_mixed = set()
+
+    while len(five_letter) < count_5:
+        u = make_pronounceable_5()
+        if is_valid_tiktok(u):
+            five_letter.add(u)
+
+    while len(quad_mixed) < count_4:
+        u = make_uncommon_quad()
+        if is_valid_tiktok(u):
+            quad_mixed.add(u)
+
+    return sorted(five_letter), sorted(quad_mixed)
+
+
+if __name__ == "__main__":
+    print("--- مولد يوزرات تيك توك (فرص توفر أعلى) ---")
+    c5 = int(input("عدد الخماسيات سهلة النطق (مثال 50): ") or "50")
+    c4 = int(input("عدد الرباعيات بأرقام/رموز (مثال 50): ") or "50")
+
+    fives, quads = generate_batch(c5, c4)
+
+    filename = "tiktok_fresh_candidates.txt"
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(f"=== خماسيات سهلة النطق ({len(fives)}) ===\n")
+        for u in fives:
+            f.write(u + "\n")
+
+        f.write(f"\n=== رباعيات بأنماط أقل استهلاكاً ({len(quads)}) ===\n")
+        for u in quads:
+            f.write(u + "\n")
+
+    print(f"\nتم الحفظ في: {filename}")
+    print("عينة من الخماسيات:", ", ".join(fives[:5]))
+    print("عينة من الرباعيات:", ", ".join(quads[:5]))
