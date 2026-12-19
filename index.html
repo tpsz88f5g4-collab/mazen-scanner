@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مازن العتيبي</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px 15px;
+ background:#0b0e14;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+.card{
+ max-width:480px;margin:35px auto;
+ background:#171e2b;padding:24px;
+ border:1px solid #303c50;border-radius:20px;
+}
+h1{color:#6ee7b7}
+p{color:#aab6c8}
+select,button{
+ width:100%;padding:14px;margin:9px 0;
+ border:0;border-radius:11px;font-size:16px;
+}
+select{background:#0c1320;color:white}
+button{
+ background:#6ee7b7;color:#08131a;
+ font-weight:bold;cursor:pointer;
+}
+.result{
+ background:#0c1320;padding:13px;
+ margin:9px 0;border-radius:10px;
+ display:flex;justify-content:space-between;
+ direction:ltr;align-items:center;
+}
+.result button{width:auto;margin:0;padding:9px}
+.small{font-size:12px;color:#9aa7bb}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>مازن العتيبي</h1>
+<p>TikTok Username Generator</p>
+
+<label>طول اليوزر</label>
+<select id="length">
+<option value="3">ثلاثي</option>
+<option value="4">رباعي</option>
+</select>
+
+<label>نوع اليوزر</label>
+<select id="type">
+<option value="mix">حروف وأرقام</option>
+<option value="letters">حروف فقط</option>
+<option value="digits">أرقام فقط</option>
+<option value="underscore">مع شرطة سفلية</option>
+</select>
+
+<label>عدد اليوزرات</label>
+<select id="amount">
+<option value="20">20</option>
+<option value="50">50</option>
+<option value="100">100</option>
+<option value="200">200</option>
+</select>
+
+<button onclick="generate()">توليد اليوزرات</button>
+<button onclick="copyAll()">نسخ الكل</button>
+
+<div id="results">
+<p>النتائج بتظهر هنا</p>
+</div>
+
+<p class="small">
+الأداة تولّد اقتراحات ولا تؤكد توفر اليوزرات في تيك توك.
+</p>
+</div>
+
+<script>
+let users=[];
+
+function generate(){
+ const length=Number(document.getElementById("length").value);
+ const type=document.getElementById("type").value;
+ const amount=Number(document.getElementById("amount").value);
+
+ const letters="abcdefghijklmnopqrstuvwxyz";
+ const digits="0123456789";
+ let chars=type==="letters"?letters:
+ type==="digits"?digits:letters+digits;
+
+ users=[];
+ const results=document.getElementById("results");
+ results.innerHTML="";
+
+ while(users.length<amount){
+  let name="";
+  for(let i=0;i<length;i++){
+   name+=chars[Math.floor(Math.random()*chars.length)];
+  }
+
+  if(type==="underscore"){
+   let pos=Math.floor(Math.random()*length);
+   name=name.substring(0,pos)+"_"+name.substring(pos+1);
+  }
+
+  if(!users.includes(name))users.push(name);
+ }
+
+ users.forEach(name=>{
+  let div=document.createElement("div");
+  div.className="result";
+
+  let span=document.createElement("span");
+  span.textContent="@"+name;
+
+  let btn=document.createElement("button");
+  btn.textContent="نسخ";
+  btn.onclick=()=>navigator.clipboard.writeText(name);
+
+  div.append(span,btn);
+  results.appendChild(div);
+ });
+}
+
+function copyAll(){
+ if(!users.length)return;
+ const text=users.join("\n");
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(text);
+ }else{
+  let t=document.createElement("textarea");
+  t.value=text;
+  document.body.appendChild(t);
+  t.select();
+  document.execCommand("copy");
+  t.remove();
+ }
+}
+</script>
+</body>
+</html>
